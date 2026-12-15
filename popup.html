@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Requirement Analyzer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Req<strong>Analyzer</strong></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-export" class="btn-icon" title="Export to text file" disabled>⬇️</button>
+        <button id="btn-reset" class="btn-icon" title="Reset session">🔄</button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div id="status-bar" class="status-bar status-idle">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Ready — open Zoom in this tab</span>
+    </div>
+
+    <!-- Tab Nav -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="transcript">📝 Live</button>
+      <button class="tab" data-tab="ambiguities">❓ Issues</button>
+      <button class="tab" data-tab="requirements">📋 Reqs</button>
+      <button class="tab" data-tab="evaluation">📊 Eval</button>
+    </nav>
+
+    <!-- ── TAB: TRANSCRIPT ───────────────────────────────────────────── -->
+    <div id="tab-transcript" class="tab-content active">
+      <div class="controls">
+        <button id="btn-start" class="btn btn-primary" disabled>🎙️ Start Recording</button>
+        <button id="btn-stop" class="btn btn-danger" disabled>⏹ Stop</button>
+        <button id="btn-analyze" class="btn btn-secondary" disabled>🔍 Analyze</button>
+        <button id="btn-speaker" class="btn btn-speaker" title="Toggle who is speaking">🎙️ Mic</button>
+        <button id="btn-view-toggle" class="btn btn-secondary" title="Switch transcript view">⊞ Split</button>
+      </div>
+
+      <div class="section-label">Live Transcript</div>
+      <div id="interim-banner" class="interim hidden"></div>
+
+      <!-- Unified view -->
+      <div id="transcript-box" class="scrollbox placeholder">
+        Transcript will appear here once recording starts…
+      </div>
+
+      <!-- Split view (hidden by default) -->
+      <div id="dual-transcript" class="dual-transcript hidden">
+        <div class="transcript-lane lane-client">
+          <div class="lane-label">🖥️ Client</div>
+          <div id="client-transcript" class="scrollbox"></div>
+        </div>
+        <div class="transcript-lane lane-mic">
+          <div class="lane-label">🎙️ Mic</div>
+          <div id="mic-transcript" class="scrollbox"></div>
+        </div>
+      </div>
+
+      <div class="hint">
+        💡 Use the <strong>Mic / Client</strong> toggle to tag who is speaking. Switch to <strong>Split view</strong> to see separate lanes.
+      </div>
+    </div>
+
+    <!-- ── TAB: AMBIGUITIES ──────────────────────────────────────────── -->
+    <div id="tab-ambiguities" class="tab-content hidden">
+      <div class="controls">
+        <button id="btn-baseline" class="btn btn-secondary" disabled>📄 Generate Baseline</button>
+      </div>
+      <div id="ambiguities-list" class="scrollbox">
+        <p class="placeholder-text">Run Analyze first to detect ambiguous statements.</p>
+      </div>
+    </div>
+
+    <!-- ── TAB: REQUIREMENTS ─────────────────────────────────────────── -->
+    <div id="tab-requirements" class="tab-content hidden">
+      <div class="section-label">Refined Requirements</div>
+      <div id="requirements-list" class="scrollbox">
+        <p class="placeholder-text">Answer clarification questions to generate refined requirements.</p>
+      </div>
+
+      <div class="section-label mt">Baseline Requirements</div>
+      <div id="baseline-list" class="scrollbox">
+        <p class="placeholder-text">Generate baseline first.</p>
+      </div>
+    </div>
+
+    <!-- ── TAB: EVALUATION ───────────────────────────────────────────── -->
+    <div id="tab-evaluation" class="tab-content hidden">
+      <div class="controls">
+        <button id="btn-eval-baseline" class="btn btn-secondary" disabled>Evaluate Baseline</button>
+        <button id="btn-eval-refined" class="btn btn-secondary" disabled>Evaluate Refined</button>
+        <button id="btn-compare" class="btn btn-primary" disabled>Compare</button>
+      </div>
+      <div id="eval-output" class="scrollbox">
+        <p class="placeholder-text">Evaluate requirements to see scores.</p>
+      </div>
+    </div>
+
+    <!-- Live Clarification Modal -->
+    <div id="clarification-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-badge">⚡ Live Ambiguity Detected</div>
+        <div class="modal-meta">
+          <span id="modal-severity" class="severity-badge sev-medium">medium</span>
+          <span id="modal-queue-count" class="modal-queue-label"></span>
+        </div>
+        <div id="modal-phrase" class="modal-phrase"></div>
+        <div id="modal-reason" class="modal-reason"></div>
+        <div id="modal-question" class="modal-question"></div>
+        <textarea id="modal-answer" class="modal-textarea" rows="2" placeholder="Type your answer… (or skip to answer later)"></textarea>
+        <div class="modal-actions">
+          <button id="modal-skip" class="btn btn-secondary">Skip for Now</button>
+          <button id="modal-submit" class="btn btn-primary">Submit Answer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spinner overlay -->
+    <div id="spinner" class="spinner-overlay hidden">
+      <div class="spinner"></div>
+      <span id="spinner-label">Working…</span>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
